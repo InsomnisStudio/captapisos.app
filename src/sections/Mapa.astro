@@ -13,8 +13,8 @@ import { BORDES_CCAA, PROVINCIAS, RECUADRO_CANARIAS, VIEWBOX } from '../lib/mapa
       <span class="antetitulo">06 · Mapa</span>
       <h2 id="mapa-titulo" class="titulo-1 mt-5">Dónde publican <span class="text-senal">los propietarios.</span></h2>
       <p class="entradilla mt-5">
-        Los pisos en venta de particulares que hemos detectado en idealista en los últimos 30 días, por provincia. Más
-        oscuro, más particulares. Se actualiza solo.
+        Los pisos en venta de particulares que hemos detectado en idealista en los últimos 30 días, por provincia.
+        Cuanto más intenso el color, más particulares. Se actualiza solo.
       </p>
       <p class="mt-8 text-pequeno text-tinta-suave">
         <span id="mapa-total" class="cifra text-[44px] leading-none text-tinta">—</span>
@@ -84,7 +84,7 @@ import { BORDES_CCAA, PROVINCIAS, RECUADRO_CANARIAS, VIEWBOX } from '../lib/mapa
 
   const num = new Intl.NumberFormat('es-ES', { maximumFractionDigits: 0, useGrouping: 'always' })
   const fecha = new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'long' })
-  /** Un solo tono (tinta) de claro a oscuro: vale en claro y en oscuro. */
+  /** Un solo tono (tinta) sobre el fondo, de menos a más intenso: en oscuro, más es más claro. */
   const TONOS = [14, 30, 48, 66, 86].map((p) => `color-mix(in oklab, var(--color-tinta) ${p}%, var(--color-fondo))`)
 
   /** Cortes por quintiles entre las provincias con algún particular. */
