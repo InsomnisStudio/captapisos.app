@@ -13,8 +13,9 @@ export const PLANES = [
     incluye: [
       '3 alertas activas',
       'Avisos en tiempo real, sin recargar',
-      'Puntuación de particular con sus motivos',
-      'Etiquetas: «Abstenerse agencias», «Herencia», «Urgente»…',
+      'Probabilidad de captarlo, con sus motivos',
+      'Avisos de bajadas de precio e historial de cada anuncio',
+      '¿Es un particular? Con sus motivos y etiquetas: «Herencia», «Urgente»…',
       'Estado de cada aviso: sin ver, contactado, descartado',
     ],
   },
@@ -28,6 +29,7 @@ export const PLANES = [
     incluye: [
       'Todo lo del plan Agente',
       'Alertas ilimitadas',
+      'Buscador de particulares de los últimos 30 días, por probabilidad de captarlo',
       'Criterio con IA: describe con tus palabras qué debe tener el anuncio y la IA lo comprueba',
       'Hasta 300 comprobaciones con IA al día',
     ],

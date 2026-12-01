@@ -51,7 +51,7 @@ export function schemaPortada(site: URL) {
         operatingSystem: 'Web',
         inLanguage: 'es-ES',
         description:
-          'Alertas en tiempo real de los pisos que publican propietarios particulares en portales inmobiliarios, con una puntuación de particular y sus motivos. Para agentes y agencias inmobiliarias de toda España.',
+          'Alertas en tiempo real de los pisos que publican propietarios particulares en portales inmobiliarios, con la probabilidad de captarlo, avisos de bajadas de precio y los motivos de cada aviso. Para agentes y agencias inmobiliarias de toda España.',
         image: new URL('/og.png', site).href,
         publisher: { '@id': organizacion },
         offers: PLANES.map((p) => ({

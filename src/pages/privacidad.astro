@@ -6,7 +6,7 @@ import { EMAIL_CONTACTO } from '../lib/config'
 <Legal
   titulo="Política de privacidad"
   descripcion="Cómo trata Captapisos los datos personales de sus clientes y de los anuncios públicos que analiza."
-  actualizado="26 de noviembre de 2026"
+  actualizado="1 de diciembre de 2026"
 >
   <h2>1. Responsable del tratamiento</h2>
   <ul>
@@ -69,7 +69,8 @@ import { EMAIL_CONTACTO } from '../lib/config'
       </tr>
       <tr>
         <td>
-          Detectar anuncios de particulares, puntuarlos y mostrarlos a los profesionales cuyas alertas encajan con ellos.
+          Detectar anuncios de particulares, puntuarlos y mostrarlos a los profesionales cuyas alertas encajan con ellos,
+          con su historial de precios y una estimación de si es buen momento para contactar.
         </td>
         <td>
           Interés legítimo (art. 6.1.f RGPD) de Captapisos y de sus clientes en conocer ofertas inmobiliarias publicadas
@@ -89,8 +90,9 @@ import { EMAIL_CONTACTO } from '../lib/config'
     anunciante, publicamos esta información de forma accesible (art. 14.5.b RGPD).
   </p>
   <p>
-    La puntuación de particular es una clasificación automática de anuncios. No tomamos con ella decisiones que
-    produzcan efectos jurídicos sobre nadie.
+    La puntuación de particular y la probabilidad de captarlo son clasificaciones automáticas de anuncios, hechas con
+    lo que el propio anuncio muestra (por ejemplo, si ha bajado de precio o cuánto tiempo lleva publicado). No tomamos
+    con ellas decisiones que produzcan efectos jurídicos sobre nadie.
   </p>
 
   <h2>4. Con quién compartimos los datos</h2>
@@ -127,9 +129,17 @@ import { EMAIL_CONTACTO } from '../lib/config'
     </li>
     <li><strong>Avisos descartados:</strong> se borran a los 30 días.</li>
     <li>
-      <strong>Anuncios que ya no siguen publicados:</strong> se borran a los 90 días de dejar de verlos en el portal,
-      junto con sus avisos, salvo los que hayas marcado como «Contactado», que se conservan mientras tengas cuenta porque
-      forman parte de tu seguimiento.
+      <strong>Datos personales de los anunciantes</strong> (nombre, teléfono, perfil y texto del anuncio): se borran a los
+      30 días de dejar de ver el anuncio en el portal.
+    </li>
+    <li>
+      <strong>Datos del inmueble</strong> (precio, superficie, zona y su historial de precios), ya sin ningún dato
+      personal: hasta 12 meses en los anuncios de particulares, para el historial de cada inmueble y las estadísticas de
+      mercado; 30 días en los de profesionales. Con ellos se borran sus avisos.
+    </li>
+    <li>
+      <strong>Avisos marcados como «Contactado»:</strong> se conservan, con los datos del anuncio, mientras tengas cuenta,
+      porque forman parte de tu seguimiento.
     </li>
     <li><strong>Registros técnicos:</strong> durante [PLAZO], salvo que hagan falta para investigar un incidente.</li>
   </ul>

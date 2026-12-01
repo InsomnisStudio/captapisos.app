@@ -15,7 +15,8 @@ const FILTROS: { icono: IconName; titulo: string; texto: string }[] = [
   {
     icono: 'etiqueta',
     titulo: 'Etiquetas para captar',
-    texto: 'Exige que el anuncio diga «Abstenerse agencias», o que sea una herencia, urgente o para reformar.',
+    texto:
+      'Exige que sea una herencia, urgente, para reformar o con precio negociable. Los que piden que no llamen agencias no te los avisamos, salvo que lo pidas.',
   },
   {
     icono: 'persona',
@@ -25,8 +26,7 @@ const FILTROS: { icono: IconName; titulo: string; texto: string }[] = [
 ]
 
 const ETIQUETAS = [
-  { label: 'Abstenerse agencias', activa: true },
-  { label: 'Herencia', activa: false },
+  { label: 'Herencia', activa: true },
   { label: 'Urgente', activa: false },
   { label: 'Para reformar', activa: true },
   { label: 'Trato directo', activa: false },
@@ -141,7 +141,7 @@ const ETIQUETAS = [
       </div>
       <figcaption id="alerta-pie" class="mt-4 px-1 text-[13px] text-tinta-suave">
         <span class="etiqueta mr-1 text-[11px]">Ejemplo</span> Alerta de venta en el distrito de Chamberí (Madrid), hasta 450.000 €, 3 habitaciones o más, desde 70 m²,
-        con las etiquetas «Abstenerse agencias» y «Para reformar», solo propietarios.
+        con las etiquetas «Herencia» y «Para reformar», solo propietarios.
       </figcaption>
     </figure>
   </div>

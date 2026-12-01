@@ -3,37 +3,43 @@ import Icon from '../components/Icon.astro'
 
 // Aviso de ejemplo: datos inventados para ilustrar, no es un anuncio real.
 const PUNTUACION = 88
+/** ¿Es un particular? ✓ apunta a particular, ✗ a agencia (como en el portal, sin puntos). */
 const MOTIVOS = [
-  { w: 45, label: 'El portal marca al anunciante como «Particular»' },
-  { w: 10, label: 'Solo tiene este anuncio publicado' },
-  { w: 8, label: 'El nombre del anunciante parece de una persona' },
-  { w: -20, label: 'Redacción con estilo comercial («magnífico», «ideal para…»)' },
-  { w: -5, label: 'Revisión con IA: no tiene claro quién lo ha escrito' },
+  { a_favor: true, label: 'El portal lo marca como particular' },
+  { a_favor: true, label: 'Sólo tiene este anuncio publicado' },
+  { a_favor: true, label: 'El nombre del anunciante es de una persona' },
+  { a_favor: false, label: 'Redacción de estilo comercial («magnífico», «ideal para…»)' },
 ]
-const signo = (w: number) => (w > 0 ? `+${w}` : `−${Math.abs(w)}`)
-/** Barra divergente: a la derecha suma (Señal), a la izquierda resta (tinta suave). Escala ±70. */
-const ancho = (w: number) => (Math.min(Math.abs(w), 70) / 70) * 50
+/** Probabilidad de captarlo: por qué es buen momento para llamar. */
+const PROBABILIDAD = [
+  'Ha bajado el precio 2 veces',
+  'Lleva unos 60 días publicado sin vender',
+  'Viene de una herencia',
+]
 
 const r = 19
 const c = 2 * Math.PI * r
 
 const PARTES = [
   {
-    titulo: 'Ubicación exacta',
-    texto: 'Barrio, distrito y municipio de cada anuncio de particular, para saber al momento si es tu zona.',
-  },
-  {
-    titulo: 'Puntuación de 0 a 100, con motivos',
+    titulo: 'Probabilidad de captarlo',
     texto:
-      'Todos los anuncios parten de 50 y cada señal suma o resta. Ves cada una: lo que dice el portal, el anunciante, el texto y, si está activada, la revisión con IA.',
+      'Alta, media o baja: lo probable que es que el propietario te deje venderlo. Sube si ha bajado el precio, si lleva tiempo sin vender o si el anuncio dice que tiene prisa. Con los motivos a la vista.',
   },
   {
-    titulo: 'Etiquetas útiles para captar',
-    texto: '«Abstenerse agencias», «Herencia», «Urgente», «Para reformar»… detectadas en el propio anuncio.',
+    titulo: 'Bajadas de precio, con su historial',
+    texto:
+      'Si un particular baja el precio, te avisamos y el aviso vuelve arriba. En su historial ves cada cambio con su fecha.',
   },
   {
-    titulo: 'Estado de cada aviso',
-    texto: 'Sin ver, contactado o descartado. Tu lista de captación al día, en el mismo sitio donde te llegan.',
+    titulo: '¿Es un particular? Te decimos por qué',
+    texto:
+      'Lo que dice el portal, el anunciante y el propio texto, en frases claras: lo que apunta a particular y lo que apunta a agencia.',
+  },
+  {
+    titulo: 'Ubicación exacta y estado de cada aviso',
+    texto:
+      'Barrio, distrito y municipio, para saber al momento si es tu zona. Y sin ver, contactado o descartado: tu lista de captación al día.',
   },
 ]
 ---
@@ -42,10 +48,10 @@ const PARTES = [
   <div class="marco grid gap-12 py-20 sm:py-24 lg:grid-cols-[0.85fr_1.15fr] lg:gap-14">
     <div>
       <span class="antetitulo">03 · El aviso</span>
-      <h2 id="aviso-titulo" class="titulo-1 mt-5">Cada aviso explica <span class="text-senal">por qué.</span></h2>
+      <h2 id="aviso-titulo" class="titulo-1 mt-5">Cada aviso te dice <span class="text-senal">a quién llamar primero.</span></h2>
       <p class="entradilla mt-5">
-        Ningún portal te dice de forma fiable quién es particular y quién es agencia. Por eso no te damos un sí o un
-        no: te damos una puntuación y sus motivos, para que llames con criterio.
+        No basta con saber que hay un particular: importa si te va a dejar venderlo. Cada aviso te dice si de verdad es
+        un particular y qué probabilidad hay de captarlo, con los motivos en palabras, para que llames con criterio.
       </p>
       <ol class="mt-10 space-y-6">
         {
@@ -72,6 +78,7 @@ const PARTES = [
                 <div class="flex flex-wrap items-center gap-2">
                   <span class="chip chip-nuevo estado-nuevo">Nuevo · Particular</span>
                   <span class="chip chip-borde estado-visto">Particular</span>
+                  <span class="chip chip-nuevo">Ha bajado 4 %</span>
                   <span class="chip chip-ejemplo">Ejemplo</span>
                   <span class="inline-flex items-center gap-1.5 font-mono text-[11px] text-tinta-suave">
                     <span class="punto-senal estado-nuevo size-1.5"></span>hace 2 min
@@ -88,6 +95,22 @@ const PARTES = [
                   <span aria-hidden="true">·</span>
                   <span>idealista</span>
                 </p>
+                <div class="mt-3 rounded-tarjeta bg-fondo-alt px-3 py-2.5">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="text-pequeno font-medium">Probabilidad de captarlo</span>
+                    <span class="chip chip-senal">Alta</span>
+                  </div>
+                  <ul class="mt-1.5 space-y-1 text-pequeno">
+                    {
+                      PROBABILIDAD.map((m) => (
+                        <li class="flex items-start gap-2">
+                          <Icon name="check" class="mt-0.5 size-3.5 shrink-0 text-exito" />
+                          <span class="min-w-0">{m}</span>
+                        </li>
+                      ))
+                    }
+                  </ul>
+                </div>
                 <ul class="mt-3 flex flex-wrap gap-1.5" aria-label="Etiquetas del anuncio">
                   <li class="chip chip-neutro">Herencia</li>
                   <li class="chip chip-neutro">Para reformar</li>
@@ -113,7 +136,10 @@ const PARTES = [
             </div>
 
             <div class="flex flex-wrap items-end justify-between gap-x-8 gap-y-4 border-t border-linea pt-4">
-              <p class="cifra text-[28px] leading-none">412.000 €</p>
+              <p class="flex flex-wrap items-baseline gap-x-3">
+                <span class="cifra text-[28px] leading-none">412.000 €</span>
+                <s class="text-pequeno text-tinta-suave tabular-nums" title="Precio anterior">429.000 €</s>
+              </p>
               <dl class="flex flex-wrap gap-x-6 gap-y-2">
                 {
                   [
@@ -143,47 +169,25 @@ const PARTES = [
 
             <details class="group rounded-tarjeta bg-fondo-alt" open>
               <summary class="flex cursor-pointer items-center justify-between gap-3 rounded-tarjeta px-4 py-3">
-                <span class="etiqueta text-[11px] text-tinta-suave">¿Por qué {PUNTUACION}? Cómo sale la puntuación</span>
+                <span class="etiqueta text-[11px] text-tinta-suave">¿Por qué particular?</span>
                 <Icon name="chevron" class="size-4 text-tinta-suave transition-transform group-open:rotate-180" />
               </summary>
               <div class="px-4 pb-4">
-                <ul class="divide-y divide-linea text-pequeno">
-                  <li class="flex items-center gap-3 py-2">
-                    <span class="w-9 shrink-0 text-right font-mono text-[13px] tabular-nums text-tinta-suave">50</span>
-                    <span class="relative hidden h-1.5 w-20 shrink-0 rounded-full bg-linea/70 sm:block" aria-hidden="true">
-                      <span class="absolute inset-y-[-3px] left-1/2 w-px bg-linea-fuerte/60"></span>
-                    </span>
-                    <span class="text-tinta-suave">Todos los anuncios parten de 50</span>
-                  </li>
+                <ul class="space-y-1.5 text-pequeno">
                   {
                     MOTIVOS.map((m) => (
-                      <li class="flex items-center gap-3 py-2">
-                        <span
-                          class:list={[
-                            'w-9 shrink-0 text-right font-mono text-[13px] font-medium tabular-nums',
-                            m.w > 0 ? 'text-senal-texto' : 'text-tinta',
-                          ]}
-                        >
-                          <span class="sr-only">{m.w > 0 ? 'Suma' : 'Resta'} </span>
-                          {signo(m.w)}
-                        </span>
-                        <span class="relative hidden h-1.5 w-20 shrink-0 rounded-full bg-linea/70 sm:block" aria-hidden="true">
-                          <span class="absolute inset-y-[-3px] left-1/2 w-px bg-linea-fuerte/60" />
-                          <span
-                            class:list={['absolute inset-y-0 rounded-full', m.w > 0 ? 'bg-senal' : 'bg-tinta-suave']}
-                            style={m.w > 0 ? `left:50%;width:${ancho(m.w)}%` : `right:50%;width:${ancho(m.w)}%`}
-                          />
-                        </span>
+                      <li class="flex items-start gap-2">
+                        <Icon
+                          name={m.a_favor ? 'check' : 'cerrar'}
+                          class:list={['mt-0.5 size-3.5 shrink-0', m.a_favor ? 'text-exito' : 'text-ascua']}
+                        />
+                        <span class="sr-only">{m.a_favor ? 'Apunta a particular:' : 'Apunta a agencia:'} </span>
                         <span class="min-w-0">{m.label}</span>
                       </li>
                     ))
                   }
                 </ul>
-                <div class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-tinta pt-3">
-                  <span class="w-9 shrink-0 text-right font-mono text-[13px] font-medium tabular-nums">{PUNTUACION}</span>
-                  <span class="text-pequeno font-medium">Resultado, entre 0 y 100</span>
-                  <span class="chip chip-borde ml-auto">Particular</span>
-                </div>
+                <p class="mt-3 text-[13px] text-tinta-suave">✓ apunta a particular · ✗ apunta a agencia</p>
               </div>
             </details>
 
