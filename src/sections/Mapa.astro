@@ -1,0 +1,215 @@
+---
+import { API_URL } from '../lib/config'
+import { BORDES_CCAA, PROVINCIAS, RECUADRO_CANARIAS, VIEWBOX } from '../lib/mapa-espana'
+
+// Dónde publican los propietarios, en directo: el mapa se dibuja al compilar (en gris) y se
+// colorea en el navegador con GET /api/public/heatmap (solo cifras agregadas). Sin backend, se
+// queda el mapa en gris con un aviso discreto.
+---
+
+<section id="mapa" class="seccion" aria-labelledby="mapa-titulo">
+  <div class="marco grid gap-12 py-20 sm:py-24 lg:grid-cols-[0.9fr_1.1fr] lg:gap-14">
+    <div>
+      <span class="antetitulo">06 · Mapa</span>
+      <h2 id="mapa-titulo" class="titulo-1 mt-5">Dónde publican <span class="text-senal">los propietarios.</span></h2>
+      <p class="entradilla mt-5">
+        Los pisos en venta de particulares que hemos detectado en idealista en los últimos 30 días, por provincia. Más
+        oscuro, más particulares. Se actualiza solo.
+      </p>
+      <p class="mt-8 text-pequeno text-tinta-suave">
+        <span id="mapa-total" class="cifra text-[44px] leading-none text-tinta">—</span>
+        <span id="mapa-total-texto" class="ml-1.5">particulares en 30 días</span>
+      </p>
+
+      <div class="mt-10 grid gap-8 sm:grid-cols-2">
+        <div>
+          <h3 class="etiqueta text-[11px] text-tinta-suave">Comunidades con más</h3>
+          <ol id="mapa-ccaa" class="mt-3 space-y-2 text-pequeno"></ol>
+        </div>
+        <div>
+          <h3 class="etiqueta text-[11px] text-tinta-suave">Ciudades con más</h3>
+          <ol id="mapa-ciudades" class="mt-3 space-y-2 text-pequeno"></ol>
+        </div>
+      </div>
+    </div>
+
+    <div class="min-w-0">
+      <div class="bloque relative p-4 sm:p-6">
+        <svg viewBox={VIEWBOX} class="block h-auto w-full" role="img" aria-label="Mapa de España por provincias">
+          {
+            PROVINCIAS.map((p) => (
+              <path d={p.d} data-provincia={p.code} data-nombre={p.name} class="provincia stroke-fondo">
+                <title>{p.name}</title>
+              </path>
+            ))
+          }
+          <path d={BORDES_CCAA} fill="none" class="pointer-events-none stroke-fondo" stroke-width="2"></path>
+          <path d={RECUADRO_CANARIAS} fill="none" class="pointer-events-none stroke-linea-fuerte" stroke-width="1"></path>
+        </svg>
+        <div id="mapa-leyenda" class="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-[12px] text-tinta-suave" hidden>
+        </div>
+        <p id="mapa-sin-datos" class="mt-4 text-[13px] text-tinta-suave" hidden>
+          Ahora mismo no podemos mostrar los datos en directo.
+        </p>
+      </div>
+      <p class="etiqueta mt-4 px-1 text-[11px] text-tinta-suave">
+        <span id="mapa-desde"></span>Contornos: © Instituto Geográfico Nacional (IGN)
+      </p>
+      <span id="mapa-api" data-api={API_URL} hidden></span>
+    </div>
+  </div>
+</section>
+
+<style>
+  .provincia {
+    fill: var(--color-fondo-alt);
+    stroke-width: 0.75;
+    transition: fill 400ms ease-out;
+  }
+  .provincia:hover {
+    stroke: var(--color-senal);
+    stroke-width: 2;
+  }
+</style>
+
+<script>
+  type Mapa = {
+    owners: number
+    data_since: string | null
+    since: string
+    ccaa: { name: string; owners: number }[]
+    provinces: { code: string; name: string; owners: number }[]
+    cities: { name: string; owners: number; share: number }[]
+  }
+
+  const num = new Intl.NumberFormat('es-ES', { maximumFractionDigits: 0, useGrouping: 'always' })
+  const fecha = new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'long' })
+  /** Un solo tono (tinta) de claro a oscuro: vale en claro y en oscuro. */
+  const TONOS = [14, 30, 48, 66, 86].map((p) => `color-mix(in oklab, var(--color-tinta) ${p}%, var(--color-fondo))`)
+
+  /** Cortes por quintiles entre las provincias con algún particular. */
+  function cortes(valores: number[]): [number, number][] {
+    const v = valores.filter((x) => x > 0).sort((a, b) => a - b)
+    if (!v.length) return []
+    const q = (p: number) => v[Math.min(v.length - 1, Math.floor(p * v.length))]!
+    const out: [number, number][] = []
+    let desde = v[0]!
+    for (const hasta of [q(0.2), q(0.4), q(0.6), q(0.8), v[v.length - 1]!]) {
+      if (hasta < desde) continue
+      out.push([desde, hasta])
+      desde = hasta + 1
+    }
+    return out
+  }
+
+  function fila(lista: HTMLElement, nombre: string, valor: string, detalle?: string) {
+    const li = document.createElement('li')
+    li.className = 'flex items-baseline justify-between gap-3 border-b border-linea pb-2'
+    const n = document.createElement('span')
+    n.className = 'min-w-0 truncate'
+    n.textContent = nombre
+    const v = document.createElement('span')
+    v.className = 'shrink-0 font-medium tabular-nums'
+    v.textContent = valor
+    if (detalle) {
+      const d = document.createElement('span')
+      d.className = 'ml-1.5 font-normal text-tinta-suave'
+      d.textContent = detalle
+      v.append(d)
+    }
+    li.append(n, v)
+    lista.append(li)
+  }
+
+  function pinta(m: Mapa) {
+    const porCodigo = new Map(m.provinces.map((p, i) => [p.code, { ...p, puesto: i + 1 }]))
+    const tramos = cortes(m.provinces.map((p) => p.owners))
+    const desplaza = TONOS.length - tramos.length
+    const tono = (n: number) => {
+      const i = tramos.findIndex(([, hasta]) => n <= hasta)
+      return TONOS[(i === -1 ? tramos.length - 1 : i) + desplaza]!
+    }
+    document.querySelectorAll<SVGPathElement>('path[data-provincia]').forEach((el) => {
+      const p = porCodigo.get(el.dataset.provincia!)
+      const titulo = el.querySelector('title')
+      if (p && p.owners > 0) {
+        el.style.fill = tono(p.owners)
+        if (titulo) titulo.textContent = `${el.dataset.nombre}: ${num.format(p.owners)} ${p.owners === 1 ? 'particular' : 'particulares'} (${p.puesto}.ª)`
+      } else if (titulo) {
+        titulo.textContent = `${el.dataset.nombre}: ninguno en estos días`
+      }
+    })
+
+    document.getElementById('mapa-total')!.textContent = num.format(m.owners)
+    const ccaa = document.getElementById('mapa-ccaa')!
+    m.ccaa.slice(0, 5).forEach((c) => fila(ccaa, c.name, num.format(c.owners)))
+    const ciudades = document.getElementById('mapa-ciudades')!
+    m.cities.slice(0, 5).forEach((c) => fila(ciudades, c.name, num.format(c.owners), `· ${Math.round(c.share * 100)} %`))
+    if (m.cities.length) {
+      const nota = document.createElement('li')
+      nota.className = 'pt-1 text-[12px] text-tinta-suave'
+      nota.textContent = '% = parte de sus anuncios que son de particulares'
+      ciudades.append(nota)
+    }
+
+    const leyenda = document.getElementById('mapa-leyenda')!
+    const etiqueta = document.createElement('span')
+    etiqueta.className = 'etiqueta text-[11px]'
+    etiqueta.textContent = 'Particulares'
+    leyenda.append(etiqueta)
+    tramos.forEach(([desde, hasta], i) => {
+      const s = document.createElement('span')
+      s.className = 'inline-flex items-center gap-1.5 tabular-nums'
+      const c = document.createElement('span')
+      c.className = 'inline-block size-3 rounded-[3px]'
+      c.style.background = TONOS[i + desplaza]!
+      s.append(c, desde === hasta ? num.format(desde) : `${num.format(desde)}–${num.format(hasta)}`)
+      leyenda.append(s)
+    })
+    leyenda.hidden = false
+
+    // Mientras no haya 30 días de datos, se dice desde cuándo.
+    if (m.data_since && m.data_since > m.since) {
+      document.getElementById('mapa-desde')!.textContent = `Datos desde el ${fecha.format(new Date(m.data_since))} · `
+    }
+  }
+
+  async function carga() {
+    const base = document.getElementById('mapa-api')?.dataset.api?.replace(/\/+$/, '')
+    if (!base) return
+    const ctrl = new AbortController()
+    const plazo = window.setTimeout(() => ctrl.abort(), 6000)
+    try {
+      const res = await fetch(`${base}/api/public/heatmap?days=30&operation=sale`, {
+        signal: ctrl.signal,
+        credentials: 'omit',
+        headers: { Accept: 'application/json' },
+      })
+      if (!res.ok) throw new Error(String(res.status))
+      const datos = (await res.json()) as Mapa
+      if (!Array.isArray(datos?.provinces)) throw new Error('formato')
+      pinta(datos)
+    } catch {
+      document.getElementById('mapa-sin-datos')!.hidden = false
+    } finally {
+      window.clearTimeout(plazo)
+    }
+  }
+
+  // Solo cuando la sección se acerca a la pantalla: no hace falta pedirlo al cargar la portada.
+  const seccion = document.getElementById('mapa')
+  if (seccion && 'IntersectionObserver' in window) {
+    const obs = new IntersectionObserver(
+      (entradas) => {
+        if (entradas.some((e) => e.isIntersecting)) {
+          obs.disconnect()
+          carga()
+        }
+      },
+      { rootMargin: '400px' },
+    )
+    obs.observe(seccion)
+  } else {
+    carga()
+  }
+</script>
